@@ -8,7 +8,9 @@
 
     <application
         android:allowBackup="true"
-        android:label="AI Reader V1"
+        android:label="AI Reader"
+        android:icon="@drawable/ic_ai_reader"
+        android:roundIcon="@drawable/ic_ai_reader"
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
         <activity
