@@ -1,9 +1,9 @@
-name: Build AI Reader Final APK
+name: Build AI Reader VieNeu Prototype APK
 
 on:
   workflow_dispatch:
   push:
-    branches: [ "master" ]
+    branches: [ "master", "experiment/vieneu-onnx-spike" ]
 
 jobs:
   build:
@@ -19,8 +19,8 @@ jobs:
           gradle-version: '8.9'
       - name: Build debug APK
         run: gradle assembleDebug
-      - name: Upload AI Reader Final APK
+      - name: Upload AI Reader VieNeu Prototype APK
         uses: actions/upload-artifact@v4
         with:
-          name: AIReader-Final-v5.0
+          name: AIReader-VieNeu-Prototype
           path: app/build/outputs/apk/debug/app-debug.apk
