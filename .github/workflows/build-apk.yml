@@ -22,5 +22,5 @@ jobs:
       - name: Upload AI Reader Final APK
         uses: actions/upload-artifact@v4
         with:
-          name: AIReader-Final-v4.0
+          name: AIReader-Final-v5.0
           path: app/build/outputs/apk/debug/app-debug.apk
