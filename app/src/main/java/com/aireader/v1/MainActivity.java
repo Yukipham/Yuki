@@ -37,8 +37,8 @@ import java.util.*;
 
 public class MainActivity extends Activity implements TextToSpeech.OnInitListener {
     private static final int OPEN_FILE = 41;
-    private static final int MAX_TTS_CHUNK = 2800;
-    private static final int QUEUE_LOOKAHEAD = 5;
+    private static final int MAX_TTS_CHUNK = 3600;
+    private static final int QUEUE_LOOKAHEAD = 12;
 
     private static final int BG = Color.rgb(248, 250, 252);
     private static final int CARD = Color.WHITE;
@@ -340,14 +340,25 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     private String normalizeDocumentText(String raw) {
         if (raw == null) return "";
         String s = raw.replace("\r\n", "\n").replace('\r', '\n').replace("\u00AD", "");
+        s = s.replaceAll("(?is)<script\\b[^>]*>.*?</script>|<style\\b[^>]*>.*?</style>", " ");
+        s = s.replaceAll("(?s)<!--.*?-->", " ");
+        s = s.replaceAll("(?i)<br\\s*/?>|</p>|</div>|</li>|</h[1-6]>", "\n");
+        s = s.replaceAll("<[^>]+>", " ");
         s = s.replaceAll("([\\p{L}])-\\n([\\p{L}])", "$1$2");
+        s = s.replaceAll("(?m)^\\s*(?:[-_*#=+|]{2,})\\s*$", " ");
+        s = s.replaceAll("(?m)^\\s{0,3}#{1,6}\\s*", "");
+        s = s.replaceAll("(?m)^\\s*(?:[-+*•▪◦]|>)\\s+", "");
+        s = s.replaceAll("(?i)\\b(?:https?://|ftp://|www\\.)\\S+|\\b[a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,}\\b", " ");
+        s = s.replaceAll("(?i)\\b(?:[a-z0-9-]+\\.)+(?:com|net|org|vn|io|ai|app|info|biz|co|uk|us|me|tv|gg|edu|gov)(?:/\\S*)?\\b", " ");
+        s = s.replaceAll("(?i)\\b(?:home|homepage|about us|contact us|privacy policy|terms of use|cookie policy|sign in|log in|subscribe|advertisement|related articles|read more|share this|follow us)\\b", " ");
+        s = s.replaceAll("(?m)^\\s*(?:source|nguồn|website|trang chủ)\\s*:?\\s*$", " ");
         s = s.replaceAll("(?<!\\n)\\n(?!\\n)", " ");
         s = s.replaceAll("[ \\t]+", " ");
-        s = s.replaceAll(" *\\n *", "\\n");
-        s = s.replaceAll("\\n{3,}", "\\n\\n");
+        s = s.replaceAll(" *\\n *", "\n").replaceAll("\\n{3,}", "\n\n");
+        s = s.replaceAll("(?<![\\p{L}\\p{N}])[-+*#_=|~]{1,}(?![\\p{L}\\p{N}])", " ");
+        s = s.replaceAll("[-_*~]{2,}", " ").replaceAll("[ \\t]{2,}", " ");
         return s.trim();
     }
-
     private String getDisplayName(Uri uri) {
         try (Cursor c = getContentResolver().query(uri, null, null, null, null)) {
             if (c != null && c.moveToFirst()) { int i = c.getColumnIndex(OpenableColumns.DISPLAY_NAME); if (i >= 0) return c.getString(i); }
@@ -429,7 +440,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         int bestVi = Integer.MIN_VALUE, bestEn = Integer.MIN_VALUE;
         for (Voice v : voices) {
             Locale l = v.getLocale(); if (l == null) continue;
-            int quality = v.getQuality() + (v.isNetworkConnectionRequired() ? 0 : 80);
+            int quality = v.getQuality() + (v.isNetworkConnectionRequired() ? 120 : 0);
             if ("vi".equals(l.getLanguage())) {
                 int s = quality + ("VN".equalsIgnoreCase(l.getCountry()) ? 500 : 0);
                 if (s > bestVi) { bestVi = s; selectedViVoice = v; }
@@ -465,8 +476,10 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     }
 
     private boolean prepareTextForReading() {
-        String text = input.getText().toString().trim();
-        if (text.isEmpty()) { Toast.makeText(this, "Hãy nhập hoặc mở văn bản trước", Toast.LENGTH_SHORT).show(); return false; }
+        String rawText = input.getText().toString().trim();
+        String text = normalizeDocumentText(rawText);
+        if (text.isEmpty()) { Toast.makeText(this, "Không còn nội dung để đọc sau khi lọc ký tự và liên kết.", Toast.LENGTH_SHORT).show(); return false; }
+        if (!text.equals(rawText)) { input.setText(text); Toast.makeText(this, "Đã lọc ký tự định dạng và liên kết web khỏi nội dung đọc.", Toast.LENGTH_SHORT).show(); }
         if (currentFileUri != null && text.hashCode() != loadedTextHash) {
             saveProgress(true); currentFileUri = null; currentFileName = ""; currentCharOffset = 0; fileLabel.setText("Văn bản đã chỉnh sửa • tách khỏi file gốc");
         }
