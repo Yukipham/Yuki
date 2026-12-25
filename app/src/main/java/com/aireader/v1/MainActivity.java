@@ -232,6 +232,12 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
 
         Button stop = secondaryButton("■ Dừng & lưu vị trí"); stop.setOnClickListener(v -> stopReading("Đã dừng • vị trí đã được ghi nhớ."));
         root.addView(stop, new LinearLayout.LayoutParams(-1, dp(48)));
+
+        Button vieneuTest = secondaryButton("🧪 Thử nghiệm VieNeu AI");
+        vieneuTest.setOnClickListener(v -> startActivity(new Intent(this, VieNeuProbeActivity.class)));
+        LinearLayout.LayoutParams vieneuLp = new LinearLayout.LayoutParams(-1, dp(48));
+        vieneuLp.topMargin = dp(10);
+        root.addView(vieneuTest, vieneuLp);
         return scroll;
     }
 
